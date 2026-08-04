@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WHOOP 授权完成</title>
+    <style>
+      body { background: #101827; color: #e5e7eb; font: 16px/1.6 system-ui, sans-serif; margin: 0; }
+      main { max-width: 760px; margin: 48px auto; padding: 24px; }
+      h1 { color: #f9fafb; }
+      code { background: #1f2937; border-radius: 6px; display: block; overflow-wrap: anywhere; padding: 12px; }
+      button { background: #2563eb; border: 0; border-radius: 6px; color: white; cursor: pointer; font: inherit; margin-top: 10px; padding: 8px 14px; }
+      .warning { color: #fbbf24; }
+      .error { color: #fca5a5; }
+      .hidden { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="title">正在读取 WHOOP 授权结果…</h1>
+      <p id="intro">本页完全在你的浏览器本地运行，不会将授权信息发送到任何服务器。</p>
+
+      <section id="success" class="hidden">
+        <p class="warning">请只将下方的 <strong>code</strong> 和 <strong>state</strong> 粘贴到本机
+          <code>fitness-coach whoop exchange</code> 命令的提示中；不要发送给其他人。</p>
+        <h2>code</h2>
+        <code id="code"></code>
+        <button data-copy="code">复制 code</button>
+        <h2>state</h2>
+        <code id="state"></code>
+        <button data-copy="state">复制 state</button>
+      </section>
+
+      <section id="failure" class="hidden">
+        <p class="error" id="error"></p>
+        <p>请关闭本页并重新运行 <code>fitness-coach whoop auth-url</code>。</p>
+      </section>
+    </main>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      const state = params.get("state");
+      const error = params.get("error") || params.get("error_description");
+      const success = document.querySelector("#success");
+      const failure = document.querySelector("#failure");
+      const title = document.querySelector("#title");
+
+      if (code && state) {
+        title.textContent = "WHOOP 授权完成";
+        document.querySelector("#code").textContent = code;
+        document.querySelector("#state").textContent = state;
+        success.classList.remove("hidden");
+      } else {
+        title.textContent = "WHOOP 授权未完成";
+        document.querySelector("#error").textContent = error || "未收到 code 或 state。";
+        failure.classList.remove("hidden");
+      }
+
+      document.querySelectorAll("button[data-copy]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const value = document.querySelector(`#${button.dataset.copy}`).textContent;
+          await navigator.clipboard.writeText(value);
+          button.textContent = "已复制";
+        });
+      });
+    </script>
+  </body>
+</html>
